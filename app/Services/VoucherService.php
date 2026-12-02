@@ -66,6 +66,25 @@ class VoucherService
         ];
     }
 
+    /**
+     * "Valid until" is campaign-wide: apply the current expiry (launch date or custom date)
+     * to every active voucher, including ones already emailed. Redeemed and cancelled
+     * vouchers are never touched. Vouchers marked expired come back if the date is extended.
+     */
+    public function syncActiveExpiry(): int
+    {
+        $expiry = $this->currentTerms()['expires_at'] ?: null;
+
+        $count = Voucher::whereIn('status', ['generated', 'sent'])->update(['expires_at' => $expiry]);
+
+        $stillValid = $expiry === null || $expiry >= now($this->settings->get('timezone'))->toDateString();
+        if ($stillValid) {
+            $count += Voucher::where('status', 'expired')->update(['expires_at' => $expiry, 'status' => 'sent']);
+        }
+
+        return $count;
+    }
+
     public function issueFor(Registration $registration): ?Voucher
     {
         if (! $this->settings->bool('voucher_enabled')) {

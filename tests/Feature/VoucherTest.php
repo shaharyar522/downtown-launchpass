@@ -85,8 +85,7 @@ class VoucherTest extends TestCase
         $this->setSettings(['opening_date' => '2026-12-10']);
         $v = $this->register()->voucher;
         $this->assertSame('2026-12-10', $v->expires_at->toDateString());
-        $this->get($v->publicUrl())->assertOk()->assertDontSee('Valid until:')->assertDontSee('Valid until 10');
-        $this->assertStringNotContainsString('Valid until 10', (new CustomerVoucherMail($v->registration))->render());
+        $this->get($v->publicUrl())->assertSee('Valid until:</strong> 10 December 2026', false);
 
         // Moving the launch date moves active vouchers with it (but not redeemed ones).
         $redeemed = $this->register(['email' => 'r@example.com', 'phone' => '07700900777'])->voucher;
@@ -100,6 +99,27 @@ class VoucherTest extends TestCase
         $this->assertSame('2026-12-17', $v->fresh()->expires_at->toDateString());
         $this->assertSame('2026-12-10', $redeemed->fresh()->expires_at->toDateString());
         $this->assertSame('2026-12-17', $this->register(['email' => 'n@example.com', 'phone' => '07700900666'])->voucher->expires_at->toDateString());
+    }
+
+    public function test_changing_valid_until_updates_existing_vouchers_immediately(): void
+    {
+        $this->setSettings(['opening_date' => '2026-12-10']);
+        $v = $this->register()->voucher;
+        $this->assertSame('2026-12-10', $v->expires_at->toDateString());
+
+        $base = ['voucher_prefix' => 'DT', 'discount_type' => 'percentage', 'discount_value' => '10', 'voucher_format' => 'both',
+            'voucher_heading' => 'H', 'customer_email_subject' => 'S', 'customer_email_intro' => 'I', 'voucher_enabled' => '1'];
+        $this->actingAs($this->admin());
+
+        $this->put(route('admin.settings.voucher.update'), $base + ['voucher_expiry_mode' => 'custom', 'voucher_expiry_date' => '2026-12-17'])
+            ->assertSessionHas('toast', fn ($t) => str_contains($t, '17 December 2026'));
+        $this->assertSame('2026-12-17', $v->fresh()->expires_at->toDateString());
+        $this->get($v->publicUrl())->assertSee('Valid until:</strong> 17 December 2026', false);
+        $this->assertStringContainsString('Valid until 17 December 2026', (new CustomerVoucherMail($v->fresh()->registration))->render());
+
+        // Back to launch date.
+        $this->put(route('admin.settings.voucher.update'), $base + ['voucher_expiry_mode' => 'opening_date', 'voucher_expiry_date' => '2026-12-17']);
+        $this->assertSame('2026-12-10', $v->fresh()->expires_at->toDateString());
     }
 
     public function test_custom_expiry_date_can_still_be_used(): void

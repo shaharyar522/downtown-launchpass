@@ -57,8 +57,10 @@
                                 <input class="form-check-input" type="radio" name="voucher_expiry_mode" id="expiry-custom" value="custom" @checked($expiryMode === 'custom')>
                                 <label class="form-check-label" for="expiry-custom">A different date</label>
                             </div>
-                            <input type="date" id="voucher_expiry_date" name="voucher_expiry_date" value="{{ old('voucher_expiry_date', setting('voucher_expiry_date')) }}" class="form-control form-control-sm" aria-label="Custom expiry date">
-                            <div class="form-text">Launch date follows Launch Settings automatically. For "a different date", leave blank for no expiry.</div>
+                            <div id="expiry-date-wrap" class="{{ $expiryMode === 'custom' ? '' : 'd-none' }}">
+                                <input type="date" id="voucher_expiry_date" name="voucher_expiry_date" value="{{ old('voucher_expiry_date', setting('voucher_expiry_date')) }}" class="form-control form-control-sm" aria-label="Custom expiry date">
+                            </div>
+                            <div class="form-text">Currently: <strong class="text-danger">valid until {{ current_voucher_expiry_label() }}</strong>. Saving updates every active voucher, including ones already sent.</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="voucher_prefix">Code prefix</label>

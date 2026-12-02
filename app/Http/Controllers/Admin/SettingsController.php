@@ -88,12 +88,10 @@ class SettingsController extends Controller
         $oldOpening = setting('opening_date');
         $this->settings->set($data);
 
-        // Vouchers are valid until launch day: if the launch moves, active vouchers move with it.
+        // Vouchers valid until launch day follow the launch date when it moves.
         $moved = 0;
-        if (setting('voucher_expiry_mode') !== 'custom' && $oldOpening && $oldOpening !== $data['opening_date']) {
-            $moved = Voucher::whereIn('status', ['generated', 'sent'])
-                ->whereDate('expires_at', $oldOpening)
-                ->update(['expires_at' => $data['opening_date']]);
+        if (setting('voucher_expiry_mode') !== 'custom' && $oldOpening !== $data['opening_date']) {
+            $moved = app(VoucherService::class)->syncActiveExpiry();
         }
 
         return back()->with('toast', 'Launch settings saved. The public page now shows the updated details.'
@@ -132,7 +130,12 @@ class SettingsController extends Controller
 
         $this->settings->set($data);
 
-        return back()->with('toast', 'Voucher settings saved. They apply to new vouchers; vouchers already issued keep their original terms.');
+        // "Valid until" applies to every active voucher straight away (other offer terms stay as issued).
+        $updated = app(VoucherService::class)->syncActiveExpiry();
+        $until = current_voucher_expiry_label();
+
+        return back()->with('toast', 'Voucher settings saved. Vouchers are valid until '.$until
+            .($updated ? " – {$updated} existing voucher(s) updated." : '.'));
     }
 
     /** Renders the real customer email with a sample customer and the current settings. */

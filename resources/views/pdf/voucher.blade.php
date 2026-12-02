@@ -41,7 +41,7 @@
                 <div class="code">{{ $voucher->voucher_code }}</div>
                 <div class="meta">
                     @if ($registration?->full_name)<strong>Issued to:</strong> {{ $registration->full_name }}<br>@endif
-                    
+                    @if ($voucher->expires_at)<strong>Valid until:</strong> {{ $voucher->expires_at->format('j F Y') }}<br>@endif
                     <strong>Opening:</strong> {{ opening_date_label() }}
                 </div>
                 @if ($voucher->instructions)<div class="meta muted" style="margin-top:8px;">{{ $voucher->instructions }}</div>@endif

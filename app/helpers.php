@@ -98,6 +98,25 @@ if (! function_exists('current_offer')) {
     }
 }
 
+if (! function_exists('current_voucher_expiry')) {
+    /** Y-m-d the vouchers are valid until right now, or null for no expiry. */
+    function current_voucher_expiry(): ?string
+    {
+        $date = setting('voucher_expiry_mode') === 'custom' ? setting('voucher_expiry_date') : setting('opening_date');
+
+        return $date ?: null;
+    }
+}
+
+if (! function_exists('current_voucher_expiry_label')) {
+    function current_voucher_expiry_label(): string
+    {
+        $date = current_voucher_expiry();
+
+        return $date ? Carbon::parse($date)->format('j F Y') : 'no expiry date';
+    }
+}
+
 if (! function_exists('brand_asset')) {
     /** Public URL of an uploaded or bundled brand image. */
     function brand_asset(string $key): string

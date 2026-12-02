@@ -84,6 +84,18 @@
         }
     }
 
+    // Voucher "Valid until": show the calendar only for "A different date".
+    var expiryOpening = document.getElementById('expiry-opening'), expiryCustom = document.getElementById('expiry-custom'),
+        expiryWrap = document.getElementById('expiry-date-wrap'), expiryDate = document.getElementById('voucher_expiry_date');
+    if (expiryOpening && expiryCustom && expiryWrap) {
+        var syncExpiry = function () {
+            expiryWrap.classList.toggle('d-none', !expiryCustom.checked);
+            if (expiryCustom.checked && expiryDate) { expiryDate.focus(); }
+        };
+        expiryOpening.addEventListener('change', syncExpiry);
+        expiryCustom.addEventListener('change', syncExpiry);
+    }
+
     // Copy buttons.
     document.querySelectorAll('[data-copy]').forEach(function (btn) {
         btn.addEventListener('click', function () {
