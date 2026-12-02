@@ -43,7 +43,10 @@ class VoucherService
     /** Current offer from settings — copied onto each voucher at issue time. */
     public function currentTerms(): array
     {
-        $expiry = $this->settings->get('voucher_expiry_date');
+        // By default vouchers are valid until the launch (opening) date.
+        $expiry = $this->settings->get('voucher_expiry_mode') === 'custom'
+            ? $this->settings->get('voucher_expiry_date')
+            : $this->settings->get('opening_date');
 
         $type = $this->settings->get('discount_type');
         $type = in_array($type, ['percentage', 'fixed', 'free_item'], true) ? $type : 'percentage';

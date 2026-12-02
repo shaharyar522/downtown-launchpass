@@ -47,9 +47,18 @@
                             <div class="form-text">Shown as "1 FREE <span id="free-item-preview">{{ mb_strtoupper(setting('free_item_name')) }}</span>".</div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label" for="voucher_expiry_date">Expiry date</label>
-                            <input type="date" id="voucher_expiry_date" name="voucher_expiry_date" value="{{ old('voucher_expiry_date', setting('voucher_expiry_date')) }}" class="form-control">
-                            <div class="form-text">Leave blank for no expiry.</div>
+                            @php($expiryMode = old('voucher_expiry_mode', setting('voucher_expiry_mode')))
+                            <span class="form-label d-block">Valid until</span>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="voucher_expiry_mode" id="expiry-opening" value="opening_date" @checked($expiryMode !== 'custom')>
+                                <label class="form-check-label" for="expiry-opening">Launch date <span class="text-muted">({{ opening_date_label('j M Y') }})</span></label>
+                            </div>
+                            <div class="form-check mb-1">
+                                <input class="form-check-input" type="radio" name="voucher_expiry_mode" id="expiry-custom" value="custom" @checked($expiryMode === 'custom')>
+                                <label class="form-check-label" for="expiry-custom">A different date</label>
+                            </div>
+                            <input type="date" id="voucher_expiry_date" name="voucher_expiry_date" value="{{ old('voucher_expiry_date', setting('voucher_expiry_date')) }}" class="form-control form-control-sm" aria-label="Custom expiry date">
+                            <div class="form-text">Launch date follows Launch Settings automatically. For "a different date", leave blank for no expiry.</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="voucher_prefix">Code prefix</label>

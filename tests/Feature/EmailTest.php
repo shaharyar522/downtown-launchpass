@@ -38,7 +38,7 @@ class EmailTest extends TestCase
         $mail = new CustomerVoucherMail($r);
         $mail->assertHasSubject('Your Downtown Launch Discount Voucher!');
         $html = $mail->render();
-        foreach (['Sarah', '14 February 2027', $r->voucher->voucher_code, '12:00 PM – 1:00 PM', '31 January 2027', '10%', '312 Bradford Road'] as $needle) {
+        foreach (['Sarah', '14 February 2027', 'Valid until 14 February 2027', $r->voucher->voucher_code, '12:00 PM – 1:00 PM', '10%', '312 Bradford Road'] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }
     }

@@ -194,7 +194,7 @@ class AdminTest extends TestCase
     public function test_voucher_settings_validation_and_save(): void
     {
         $this->actingAs($this->admin());
-        $base = ['voucher_prefix' => 'DT', 'discount_type' => 'percentage', 'voucher_format' => 'both', 'voucher_heading' => 'H',
+        $base = ['voucher_prefix' => 'DT', 'voucher_expiry_mode' => 'opening_date', 'discount_type' => 'percentage', 'voucher_format' => 'both', 'voucher_heading' => 'H',
             'customer_email_subject' => 'S', 'customer_email_intro' => 'I', 'voucher_enabled' => '1'];
 
         $this->put(route('admin.settings.voucher.update'), $base + ['discount_value' => '150'])->assertSessionHasErrors('discount_value');

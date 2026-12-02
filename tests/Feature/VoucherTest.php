@@ -80,10 +80,37 @@ class VoucherTest extends TestCase
         $pdf->assertOk();
     }
 
+    public function test_vouchers_are_valid_until_the_launch_date_by_default(): void
+    {
+        $this->setSettings(['opening_date' => '2026-12-10']);
+        $v = $this->register()->voucher;
+        $this->assertSame('2026-12-10', $v->expires_at->toDateString());
+        $this->get($v->publicUrl())->assertSee('Valid until:</strong> 10 December 2026', false);
+
+        // Moving the launch date moves active vouchers with it (but not redeemed ones).
+        $redeemed = $this->register(['email' => 'r@example.com', 'phone' => '07700900777'])->voucher;
+        $redeemed->update(['status' => 'redeemed']);
+
+        $this->actingAs($this->admin())->put(route('admin.settings.launch.update'), [
+            'opening_date' => '2026-12-17', 'form_heading' => 'H', 'form_description' => 'D', 'registration_open' => '1',
+            'registration_closed_message' => 'C', 'success_message' => 'S', 'consent_text' => 'I agree', 'privacy_policy' => 'P', 'terms_conditions' => 'T',
+        ])->assertSessionHas('toast');
+
+        $this->assertSame('2026-12-17', $v->fresh()->expires_at->toDateString());
+        $this->assertSame('2026-12-10', $redeemed->fresh()->expires_at->toDateString());
+        $this->assertSame('2026-12-17', $this->register(['email' => 'n@example.com', 'phone' => '07700900666'])->voucher->expires_at->toDateString());
+    }
+
+    public function test_custom_expiry_date_can_still_be_used(): void
+    {
+        $this->setSettings(['voucher_expiry_mode' => 'custom', 'voucher_expiry_date' => '2027-03-01']);
+        $this->assertSame('2027-03-01', $this->register()->voucher->expires_at->toDateString());
+    }
+
     public function test_free_item_settings_validation(): void
     {
         $this->actingAs($this->admin());
-        $base = ['voucher_prefix' => 'DT', 'voucher_format' => 'both', 'voucher_heading' => 'H',
+        $base = ['voucher_prefix' => 'DT', 'voucher_expiry_mode' => 'opening_date', 'voucher_format' => 'both', 'voucher_heading' => 'H',
             'customer_email_subject' => 'S', 'customer_email_intro' => 'I', 'voucher_enabled' => '1'];
 
         $this->put(route('admin.settings.voucher.update'), $base + ['discount_type' => 'free_item', 'free_item_name' => ''])
@@ -98,7 +125,7 @@ class VoucherTest extends TestCase
 
     public function test_issued_vouchers_keep_their_terms_when_settings_change(): void
     {
-        $this->setSettings(['discount_value' => '10', 'voucher_expiry_date' => '2027-01-31', 'voucher_format' => 'card']);
+        $this->setSettings(['discount_value' => '10', 'voucher_expiry_mode' => 'custom', 'voucher_expiry_date' => '2027-01-31', 'voucher_format' => 'card']);
         $first = $this->register()->voucher;
 
         $this->setSettings(['discount_value' => '25', 'voucher_expiry_date' => '2027-06-30', 'voucher_format' => 'simple']);

@@ -85,9 +85,19 @@ class SettingsController extends Controller
         ]);
         $data['registration_open'] = $request->boolean('registration_open');
 
+        $oldOpening = setting('opening_date');
         $this->settings->set($data);
 
-        return back()->with('toast', 'Launch settings saved. The public page now shows the updated details.');
+        // Vouchers are valid until launch day: if the launch moves, active vouchers move with it.
+        $moved = 0;
+        if (setting('voucher_expiry_mode') !== 'custom' && $oldOpening && $oldOpening !== $data['opening_date']) {
+            $moved = Voucher::whereIn('status', ['generated', 'sent'])
+                ->whereDate('expires_at', $oldOpening)
+                ->update(['expires_at' => $data['opening_date']]);
+        }
+
+        return back()->with('toast', 'Launch settings saved. The public page now shows the updated details.'
+            .($moved ? " {$moved} voucher(s) are now valid until the new launch date." : ''));
     }
 
     /* ---------------- Voucher ---------------- */
@@ -104,6 +114,7 @@ class SettingsController extends Controller
             'discount_type' => ['required', Rule::in(['percentage', 'fixed', 'free_item'])],
             'discount_value' => [Rule::requiredIf($request->discount_type !== 'free_item'), 'nullable', 'numeric', 'min:0.01', 'max:99999', Rule::when($request->discount_type === 'percentage', ['max:100'])],
             'free_item_name' => [Rule::requiredIf($request->discount_type === 'free_item'), 'nullable', 'string', 'max:60'],
+            'voucher_expiry_mode' => ['required', Rule::in(['opening_date', 'custom'])],
             'voucher_expiry_date' => ['nullable', 'date_format:Y-m-d'],
             'voucher_format' => ['required', Rule::in(array_keys(config('launchpass.voucher_formats')))],
             'voucher_heading' => ['required', 'string', 'max:100'],

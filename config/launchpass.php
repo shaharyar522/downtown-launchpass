@@ -101,7 +101,8 @@ return [
         'discount_type' => 'percentage',
         'discount_value' => '10',
         'free_item_name' => 'Burger',
-        'voucher_expiry_date' => '2027-01-31',
+        'voucher_expiry_mode' => 'opening_date', // opening_date = vouchers valid until launch day; custom = use voucher_expiry_date
+        'voucher_expiry_date' => '',
         'voucher_format' => 'both',
         'voucher_heading' => 'LAUNCH VOUCHER',
         'voucher_description' => 'your first order at our new location',
