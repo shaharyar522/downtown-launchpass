@@ -21,7 +21,7 @@
 </head>
 <body>
     @php($announcement = app(\App\Services\SettingsService::class)->render((string) setting('announcement_text')))
-    @if (trim($announcement) !== '')
+    @if (trim($announcement) !== '' && ! View::hasSection('hide_announcement'))
         <div class="announce"><i class="bi bi-megaphone-fill me-1 text-warning"></i> {{ $announcement }}</div>
     @endif
 
@@ -46,7 +46,7 @@
                 <div class="col-md-5">
                     <div class="brand">{{ $brandName }}</div>
                     @if (setting('restaurant_tagline'))<div class="text-uppercase small" style="letter-spacing:.15em">{{ setting('restaurant_tagline') }}</div>@endif
-                    <p class="mt-3 mb-0 small">Opening {{ opening_date_label() }}</p>
+                    @unless (View::hasSection('hide_announcement'))<p class="mt-3 mb-0 small">Opening {{ opening_date_label() }}</p>@endunless
                 </div>
                 <div class="col-md-4">
                     @if (setting('restaurant_address'))<p class="mb-2"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>{{ setting('restaurant_address') }}</p>@endif
@@ -66,7 +66,7 @@
         </div>
     </footer>
 
-    <script src="{{ asset('js/public.js') }}?v=6" defer></script>
+    <script src="{{ asset('js/public.js') }}?v=7" defer></script>
     @stack('scripts')
 </body>
 </html>

@@ -16,7 +16,7 @@
     <tr>
         <td style="background:#e30326;padding:26px 28px;color:#ffffff;" align="center">
             <div style="font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:bold;">Registration confirmed</div>
-            <div style="font-size:30px;line-height:34px;font-weight:bold;margin-top:6px;">See you on {{ opening_date_label('j F') }}!</div>
+            <div style="font-size:30px;line-height:34px;font-weight:bold;margin-top:6px;">See you at the grand opening!</div>
         </td>
     </tr>
     <tr>
@@ -27,7 +27,6 @@
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff8f0;border-radius:12px;margin:6px 0 4px;">
                 <tr>
                     <td style="padding:14px 16px;font-size:14px;line-height:22px;">
-                        <strong>Opening date:</strong> {{ opening_date_label() }}<br>
                         <strong>Your expected visiting time:</strong> {{ $registration->visiting_time_label }}<br>
                         @if (setting('restaurant_address'))<strong>Address:</strong> {{ setting('restaurant_address') }}@endif
                     </td>
@@ -69,7 +68,6 @@
                                 <div style="font-size:26px;font-weight:bold;color:#e30326;margin:6px 0 2px;">{{ $discount }}</div>
                                 @if ($voucher->discount_description)<div style="font-size:13px;color:#2b2b2b;">{{ $voucher->discount_description }}</div>@endif
                                 <div style="font-family:'Courier New',Courier,monospace;font-size:30px;letter-spacing:3px;font-weight:bold;color:#141414;margin:14px 0 6px;background:#ffffff;display:inline-block;padding:10px 18px;border-radius:8px;">{{ $voucher->voucher_code }}</div>
-                                <div style="font-size:13px;color:#6b6b6b;">Launch date: {{ opening_date_label('j F Y') }}</div>
                             </td>
                         </tr>
                     </table>

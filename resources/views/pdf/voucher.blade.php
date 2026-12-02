@@ -41,7 +41,6 @@
                 <div class="code">{{ $voucher->voucher_code }}</div>
                 <div class="meta">
                     @if ($registration?->full_name)<strong>Issued to:</strong> {{ $registration->full_name }}<br>@endif
-                    <strong>Launch date:</strong> {{ opening_date_label('j F Y') }}
                 </div>
                 @if ($voucher->instructions)<div class="meta muted" style="margin-top:8px;">{{ $voucher->instructions }}</div>@endif
             </td>

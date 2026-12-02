@@ -8,7 +8,6 @@
         'heading' => $voucher->heading,
         'description' => $voucher->discount_description,
         'instructions' => $voucher->instructions,
-        'launch' => opening_date_label('j F Y'),
         'name' => $name,
         'restaurant' => setting('restaurant_name'),
         'logo' => brand_asset('logo_path'),
@@ -30,7 +29,6 @@
         </div>
         <div class="code">{{ $voucher->voucher_code }}</div>
         @if ($voucher->discount_description)<div class="small mt-1">{{ $voucher->discount_description }}</div>@endif
-        <div class="small text-muted">Launch date: {{ opening_date_label('j F Y') }}</div>
         <button type="button" class="btn btn-sm btn-dark mt-2" data-copy="{{ $voucher->voucher_code }}"><i class="bi bi-clipboard"></i> Copy code</button>
     </div>
 @endif

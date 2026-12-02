@@ -188,7 +188,7 @@ class AdminTest extends TestCase
         $this->post('/register', $this->registrationData());
         $r = Registration::with('voucher')->sole();
         $this->assertStringStartsWith('DT-APR27-', $r->voucher->voucher_code);
-        $this->assertStringContainsString('1 April 2027', (new \App\Mail\CustomerVoucherMail($r))->render());
+        $this->assertStringNotContainsString('1 April 2027', (new \App\Mail\CustomerVoucherMail($r))->render()); // vouchers carry no dates
     }
 
     public function test_voucher_settings_validation_and_save(): void

@@ -119,7 +119,7 @@ return [
         'smtp_username' => '',
         'smtp_password' => '',
         'customer_email_subject' => 'Your Downtown Launch Discount Voucher!',
-        'customer_email_intro' => "Thank you for registering your interest in our new location, {name}! We're opening on {opening_date} and we can't wait to welcome you.",
+        'customer_email_intro' => "Thank you for registering your interest in our new location, {name}! We can't wait to welcome you at the grand opening.",
         'customer_email_closing' => 'See you soon,\nThe Downtown Team',
         'admin_email_subject' => 'New Restaurant Launch Registration - Downtown',
 

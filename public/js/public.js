@@ -160,7 +160,6 @@
 
         ctx.fillStyle = '#2b2b2b'; ctx.font = '20px ' + body;
         if (d.name) { ctx.fillText('Issued to: ' + d.name, x, y); y += 34; }
-        if (d.launch) { ctx.fillText('Launch date: ' + d.launch, x, y); y += 34; }
         ctx.fillStyle = '#6b6b6b'; ctx.font = '17px ' + body;
         wrap(ctx, d.instructions, x, y + 6, w, 26, 3);
         return c;

@@ -38,9 +38,10 @@ class EmailTest extends TestCase
         $mail = new CustomerVoucherMail($r);
         $mail->assertHasSubject('Your Downtown Launch Discount Voucher!');
         $html = $mail->render();
-        foreach (['Sarah', '14 February 2027', 'Launch date: 14 February 2027', $r->voucher->voucher_code, '12:00 PM – 1:00 PM', '10%', '312 Bradford Road'] as $needle) {
+        foreach (['Sarah', $r->voucher->voucher_code, '12:00 PM – 1:00 PM', '10%', '312 Bradford Road'] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }
+        $this->assertStringNotContainsString('14 February 2027', $html); // vouchers carry no dates
     }
 
     public function test_admin_notification_content_and_no_duplicates(): void
