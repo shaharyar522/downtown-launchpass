@@ -64,19 +64,21 @@
                                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                             </div>
 
-                            <div class="mb-3">
+                            <div class="row g-3 mb-3">
+                            <div class="col-md-6">
                                 <label for="full_name" class="form-label">Full name</label>
                                 <input type="text" id="full_name" name="full_name" value="{{ old('full_name') }}" required minlength="2" maxlength="100" autocomplete="name"
                                        class="form-control @error('full_name') is-invalid @enderror" placeholder="e.g. Sarah Ahmed">
                                 @error('full_name')<div class="invalid-feedback">{{ $message }}</div>@else<div class="invalid-feedback">Please enter your full name.</div>@enderror
                             </div>
 
-                            <div class="mb-3">
+                            <div class="col-md-6">
                                 <label for="email" class="form-label">Email address</label>
                                 <input type="email" id="email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" inputmode="email"
                                        class="form-control @error('email') is-invalid @enderror" placeholder="you@example.com">
                                 @error('email')<div class="invalid-feedback">{{ $message }}</div>@else<div class="invalid-feedback">Please enter a valid email address.</div>@enderror
                                 <div class="form-text">Your voucher will be sent here.</div>
+                            </div>
                             </div>
 
                             <div class="mb-3">
