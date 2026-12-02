@@ -40,9 +40,6 @@
 
                 <div class="hero-visual d-none d-lg-block">
                     <img src="{{ brand_asset('hero_image_path') }}" alt="{{ $brandName }} food" loading="eager">
-                    @if ($voucherOn)
-                        <div class="hero-badge"><span class="big">{{ $discount }}</span><span class="small">OFF</span></div>
-                    @endif
                 </div>
             </div>
 
