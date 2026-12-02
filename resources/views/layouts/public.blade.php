@@ -66,7 +66,7 @@
         </div>
     </footer>
 
-    <script src="{{ asset('js/public.js') }}?v=5" defer></script>
+    <script src="{{ asset('js/public.js') }}?v=6" defer></script>
     @stack('scripts')
 </body>
 </html>
