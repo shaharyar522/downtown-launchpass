@@ -257,3 +257,9 @@ a:hover { color: var(--dt-red-dark); }
     .hero.hero-photo { padding: 2.2rem 0 3rem; }
     .hero.hero-photo::after { background: linear-gradient(180deg, rgba(14,14,14,.82) 0%, rgba(14,14,14,.9) 60%, rgba(14,14,14,.95) 100%); }
 }
+
+/* Desktop: heading on a single line, scaled to fit the column */
+@media (min-width: 992px) {
+    .hero-title { font-size: clamp(2.8rem, 5.2vw, 5rem); white-space: nowrap; line-height: 1; }
+    .hero-title .accent { display: inline; }
+}
