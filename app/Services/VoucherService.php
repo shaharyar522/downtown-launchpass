@@ -45,9 +45,14 @@ class VoucherService
     {
         $expiry = $this->settings->get('voucher_expiry_date');
 
+        $type = $this->settings->get('discount_type');
+        $type = in_array($type, ['percentage', 'fixed', 'free_item'], true) ? $type : 'percentage';
+
         return [
-            'discount_type' => $this->settings->get('discount_type') === 'fixed' ? 'fixed' : 'percentage',
-            'discount_value' => (float) $this->settings->get('discount_value'),
+            'discount_type' => $type,
+            // A free item is a 100% discount on that item.
+            'discount_value' => $type === 'free_item' ? 100 : (float) $this->settings->get('discount_value'),
+            'offer_item' => $type === 'free_item' ? (trim((string) $this->settings->get('free_item_name')) ?: 'Item') : null,
             'currency' => $this->settings->get('currency', 'GBP'),
             'display_format' => $this->settings->get('voucher_format', 'both'),
             'heading' => $this->settings->get('voucher_heading'),

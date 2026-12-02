@@ -40,10 +40,10 @@
             <tbody>
             @forelse ($vouchers as $v)
                 <tr>
-                    <td><span class="code-pill">{{ $v->voucher_code }}</span><div class="small text-muted d-sm-none mt-1">{{ $v->registration->full_name }} · {{ format_discount($v->discount_type, $v->discount_value, $v->currency) }}</div></td>
+                    <td><span class="code-pill">{{ $v->voucher_code }}</span><div class="small text-muted d-sm-none mt-1">{{ $v->registration->full_name }} · {{ $v->discount_label }}</div></td>
                     <td class="d-none d-sm-table-cell"><a href="{{ route('admin.registrations.show', $v->registration_id) }}" class="text-dark fw-semibold">{{ $v->registration->full_name }}</a></td>
-                    <td class="d-none d-xl-table-cell">{{ $v->discount_type === 'percentage' ? 'Percentage' : 'Fixed amount' }}</td>
-                    <td class="fw-semibold d-none d-md-table-cell">{{ format_discount($v->discount_type, $v->discount_value, $v->currency) }}</td>
+                    <td class="d-none d-xl-table-cell">{{ $v->offer['type_label'] }}</td>
+                    <td class="fw-semibold d-none d-md-table-cell">{{ $v->discount_label }}</td>
                     <td class="small text-nowrap d-none d-lg-table-cell">{{ local_time($v->issued_at)->format('j M Y') }}</td>
                     <td class="small text-nowrap d-none d-md-table-cell">{{ $v->expires_at?->format('j M Y') ?? '—' }}</td>
                     <td><x-status-badge :status="$v->effective_status" :label="$v->status_label" /></td>

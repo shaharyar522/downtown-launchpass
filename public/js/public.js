@@ -136,7 +136,11 @@
         ctx.font = '34px ' + display; ctx.fillText((d.heading || '').toUpperCase(), 80, 150);
         var size = d.discount.length > 5 ? 130 : 170;
         ctx.font = size + 'px ' + display; ctx.fillText(d.discount, 74, 150 + size);
-        ctx.fillStyle = '#f1bc1b'; ctx.font = '76px ' + display; ctx.fillText('OFF', 80, 150 + size + 74);
+        // "OFF" for discounts, or the item name (e.g. "BURGER") for free-item offers – shrink to fit.
+        var small = d.small || 'OFF', smallSize = 76;
+        ctx.fillStyle = '#f1bc1b';
+        do { ctx.font = smallSize + 'px ' + display; smallSize -= 4; } while (ctx.measureText(small).width > split - 120 && smallSize > 28);
+        ctx.fillText(small, 80, 150 + size + 74);
         ctx.fillStyle = '#ffffff'; ctx.font = '22px ' + body;
         wrap(ctx, d.description, 80, 150 + size + 124, split - 120, 30, 2);
 

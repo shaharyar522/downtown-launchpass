@@ -62,6 +62,42 @@ if (! function_exists('format_discount')) {
     }
 }
 
+if (! function_exists('offer_parts')) {
+    /**
+     * Display pieces for an offer.
+     *  percentage → big "10%",  small "OFF",    label "10% OFF"
+     *  fixed      → big "£5",   small "OFF",    label "£5 OFF"
+     *  free_item  → big "FREE", small "BURGER", label "1 FREE BURGER"
+     */
+    function offer_parts(?string $type, $value, ?string $currency = null, ?string $item = null): array
+    {
+        if ($type === 'free_item') {
+            $item = trim((string) $item) ?: 'Item';
+            $upper = mb_strtoupper($item);
+
+            return [
+                'big' => 'FREE', 'small' => $upper, 'label' => '1 FREE '.$upper,
+                'claim' => 'free '.$item, 'type_label' => 'Free item',
+            ];
+        }
+
+        $amount = format_discount($type === 'fixed' ? 'fixed' : 'percentage', $value, $currency);
+
+        return [
+            'big' => $amount, 'small' => 'OFF', 'label' => $amount.' OFF',
+            'claim' => $amount.' off', 'type_label' => $type === 'fixed' ? 'Fixed amount' : 'Percentage',
+        ];
+    }
+}
+
+if (! function_exists('current_offer')) {
+    /** The offer currently configured in Voucher Settings (used before a voucher exists). */
+    function current_offer(): array
+    {
+        return offer_parts(setting('discount_type'), setting('discount_value'), setting('currency'), setting('free_item_name'));
+    }
+}
+
 if (! function_exists('brand_asset')) {
     /** Public URL of an uploaded or bundled brand image. */
     function brand_asset(string $key): string

@@ -100,6 +100,7 @@ return [
         'voucher_prefix' => 'DT',
         'discount_type' => 'percentage',
         'discount_value' => '10',
+        'free_item_name' => 'Burger',
         'voucher_expiry_date' => '2027-01-31',
         'voucher_format' => 'both',
         'voucher_heading' => 'LAUNCH VOUCHER',

@@ -4,8 +4,8 @@
     <span class="vc-notch top"></span><span class="vc-notch bottom"></span>
     <div class="vc-left">
         <div class="vc-heading">{{ $voucher->heading }}</div>
-        <div class="vc-discount">{{ format_discount($voucher->discount_type, $voucher->discount_value, $voucher->currency) }}</div>
-        <div class="vc-off">OFF</div>
+        <div class="vc-discount">{{ $voucher->offer['big'] }}</div>
+        <div class="vc-off">{{ $voucher->offer['small'] }}</div>
         @if ($voucher->discount_description)<div class="vc-desc">{{ $voucher->discount_description }}</div>@endif
     </div>
     <div class="vc-right">

@@ -4,7 +4,7 @@
 
 @php
     $voucherOn = setting_bool('voucher_enabled');
-    $discount = format_discount(setting('discount_type'), setting('discount_value'));
+    $offer = current_offer();
     $heading = setting('form_heading');
     // Split "WE'RE OPENING SOON!" so the final word gets the brand-red accent.
     $words = preg_split('/\s+/', trim($heading));
@@ -25,7 +25,11 @@
 
                 <ul class="perks">
                     @if ($voucherOn)
-                        <li><i class="bi bi-ticket-perforated-fill"></i><span>An exclusive <strong>{{ $discount }} off</strong> launch voucher, emailed instantly</span></li>
+                        @if (setting('discount_type') === 'free_item')
+                            <li><i class="bi bi-ticket-perforated-fill"></i><span><strong>100% FREE:</strong> claim your <strong>{{ $offer['label'] }}</strong>, voucher emailed instantly</span></li>
+                        @else
+                            <li><i class="bi bi-ticket-perforated-fill"></i><span>An exclusive <strong>{{ $offer['claim'] }}</strong> launch voucher, emailed instantly</span></li>
+                        @endif
                     @endif
                     <li><i class="bi bi-lightning-charge-fill"></i><span>Be the first to try our new location</span></li>
                     <li><i class="bi bi-geo-alt-fill"></i><span>{{ setting('restaurant_address') }}</span></li>
@@ -42,7 +46,7 @@
             <div class="col-lg-6">
                 <div class="form-card" id="register">
                     <div class="form-card-head">
-                        <h2>{{ $voucherOn ? 'Claim your '.$discount.' off' : 'Register your interest' }}</h2>
+                        <h2>{{ $voucherOn ? 'Claim your '.$offer['claim'] : 'Register your interest' }}</h2>
                         <p>Takes 30 seconds. No account needed.</p>
                     </div>
                     <div class="form-card-body">

@@ -27,8 +27,8 @@
         <tr>
             <td class="left">
                 <div class="heading">{{ $voucher->heading }}</div>
-                <div class="discount">{{ format_discount($voucher->discount_type, $voucher->discount_value, $voucher->currency) }}</div>
-                <div class="off">OFF</div>
+                <div class="discount">{{ $voucher->offer['big'] }}</div>
+                <div class="off">{{ $voucher->offer['small'] }}</div>
                 @if ($voucher->discount_description)<div class="desc">{{ $voucher->discount_description }}</div>@endif
             </td>
             <td class="right">

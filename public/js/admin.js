@@ -70,11 +70,18 @@
     var dt = document.getElementById('discount_type');
     if (dt) {
         var sync = function () {
-            var pct = dt.value === 'percentage';
+            var pct = dt.value === 'percentage', free = dt.value === 'free_item';
             document.getElementById('discount-prefix').classList.toggle('d-none', pct);
             document.getElementById('discount-suffix').classList.toggle('d-none', !pct);
+            var valueGroup = document.getElementById('discount-value-group'), itemGroup = document.getElementById('free-item-group');
+            if (valueGroup) { valueGroup.classList.toggle('d-none', free); document.getElementById('discount_value').required = !free; }
+            if (itemGroup) { itemGroup.classList.toggle('d-none', !free); document.getElementById('free_item_name').required = free; }
         };
         dt.addEventListener('change', sync); sync();
+        var itemInput = document.getElementById('free_item_name'), itemPreview = document.getElementById('free-item-preview');
+        if (itemInput && itemPreview) {
+            itemInput.addEventListener('input', function () { itemPreview.textContent = (itemInput.value || 'ITEM').toUpperCase(); });
+        }
     }
 
     // Copy buttons.

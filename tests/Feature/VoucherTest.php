@@ -55,6 +55,47 @@ class VoucherTest extends TestCase
         $this->assertSame('€7.50 OFF', $this->register(['email' => 'b@example.com', 'phone' => '07700900999'])->voucher->discount_label);
     }
 
+    public function test_free_item_offer(): void
+    {
+        $this->setSettings(['discount_type' => 'free_item', 'free_item_name' => 'Burger', 'voucher_format' => 'both']);
+
+        $this->get('/register')->assertSee('Claim your free Burger')->assertSee('100% FREE');
+
+        $r = $this->register();
+        $v = $r->voucher;
+        $this->assertSame('free_item', $v->discount_type);
+        $this->assertSame('Burger', $v->offer_item);
+        $this->assertSame('1 FREE BURGER', $v->discount_label);
+
+        $html = (new CustomerVoucherMail($r))->render();
+        $this->assertStringContainsString('1 FREE BURGER', $html);
+        $this->assertStringContainsString('>BURGER<', $html);
+        $this->assertStringNotContainsString(' OFF', $html);
+
+        // Switching the offer later keeps the burger on this voucher.
+        $this->setSettings(['discount_type' => 'percentage', 'discount_value' => '20']);
+        $this->assertSame('1 FREE BURGER', $v->fresh()->discount_label);
+
+        $pdf = $this->get($v->pdfUrl());
+        $pdf->assertOk();
+    }
+
+    public function test_free_item_settings_validation(): void
+    {
+        $this->actingAs($this->admin());
+        $base = ['voucher_prefix' => 'DT', 'voucher_format' => 'both', 'voucher_heading' => 'H',
+            'customer_email_subject' => 'S', 'customer_email_intro' => 'I', 'voucher_enabled' => '1'];
+
+        $this->put(route('admin.settings.voucher.update'), $base + ['discount_type' => 'free_item', 'free_item_name' => ''])
+            ->assertSessionHasErrors('free_item_name');
+        $this->put(route('admin.settings.voucher.update'), $base + ['discount_type' => 'free_item', 'free_item_name' => 'Chicken Burger'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('free_item', setting('discount_type'));
+        $this->assertSame('1 FREE CHICKEN BURGER', current_offer()['label']);
+        $this->assertSame('10', setting('discount_value')); // previous % kept for switching back
+    }
+
     public function test_issued_vouchers_keep_their_terms_when_settings_change(): void
     {
         $this->setSettings(['discount_value' => '10', 'voucher_expiry_date' => '2027-01-31', 'voucher_format' => 'card']);

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\URL;
 class Voucher extends Model
 {
     protected $fillable = [
-        'registration_id', 'voucher_code', 'discount_type', 'discount_value', 'currency', 'display_format',
+        'registration_id', 'voucher_code', 'discount_type', 'discount_value', 'offer_item', 'currency', 'display_format',
         'heading', 'discount_description', 'instructions', 'terms', 'issued_at', 'expires_at', 'status', 'redeemed_at',
     ];
 
@@ -28,10 +28,16 @@ class Voucher extends Model
         return $this->belongsTo(Registration::class);
     }
 
-    /** "10% OFF" / "£5 OFF" */
+    /** Display pieces: ['big' => '10%', 'small' => 'OFF', 'label' => '10% OFF', ...] */
+    public function getOfferAttribute(): array
+    {
+        return offer_parts($this->discount_type, $this->discount_value, $this->currency, $this->offer_item);
+    }
+
+    /** "10% OFF" / "£5 OFF" / "1 FREE BURGER" */
     public function getDiscountLabelAttribute(): string
     {
-        return format_discount($this->discount_type, $this->discount_value, $this->currency).' OFF';
+        return $this->offer['label'];
     }
 
     public function isExpired(): bool

@@ -3,8 +3,8 @@
     <tr>
         <td width="42%" valign="middle" style="background:#e30326;color:#ffffff;padding:22px 18px;border-right:3px dashed #ffffff;">
             <div style="font-size:12px;letter-spacing:3px;font-weight:bold;text-transform:uppercase;">{{ $voucher->heading }}</div>
-            <div style="font-size:52px;line-height:54px;font-weight:bold;margin-top:6px;">{{ format_discount($voucher->discount_type, $voucher->discount_value, $voucher->currency) }}</div>
-            <div style="font-size:28px;line-height:30px;font-weight:bold;color:#f1bc1b;">OFF</div>
+            <div style="font-size:52px;line-height:54px;font-weight:bold;margin-top:6px;">{{ $voucher->offer['big'] }}</div>
+            <div style="font-size:28px;line-height:30px;font-weight:bold;color:#f1bc1b;">{{ $voucher->offer['small'] }}</div>
             @if ($voucher->discount_description)<div style="font-size:12px;line-height:17px;margin-top:8px;">{{ $voucher->discount_description }}</div>@endif
         </td>
         <td valign="middle" style="background:#ffffff;padding:18px 18px;">

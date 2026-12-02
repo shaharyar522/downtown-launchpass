@@ -3,7 +3,8 @@
 @php
     $pngData = json_encode([
         'code' => $voucher->voucher_code,
-        'discount' => format_discount($voucher->discount_type, $voucher->discount_value, $voucher->currency),
+        'discount' => $voucher->offer['big'],
+        'small' => $voucher->offer['small'],
         'heading' => $voucher->heading,
         'description' => $voucher->discount_description,
         'instructions' => $voucher->instructions,
@@ -28,7 +29,7 @@
             {{ $voucher->showsCard() ? 'Your voucher code' : $voucher->heading }} · {{ $voucher->discount_label }}
         </div>
         <div class="code">{{ $voucher->voucher_code }}</div>
-        @if ($voucher->discount_description)<div class="small mt-1">{{ $voucher->discount_label }} {{ $voucher->discount_description }}</div>@endif
+        @if ($voucher->discount_description)<div class="small mt-1">{{ $voucher->discount_description }}</div>@endif
         @if ($voucher->expires_at)<div class="small text-muted">Valid until {{ $voucher->expires_at->format('j F Y') }}</div>@endif
         <button type="button" class="btn btn-sm btn-dark mt-2" data-copy="{{ $voucher->voucher_code }}"><i class="bi bi-clipboard"></i> Copy code</button>
     </div>

@@ -76,7 +76,7 @@
                         <button type="button" class="btn btn-sm btn-light ms-1" data-copy="{{ $v->voucher_code }}"><i class="bi bi-clipboard"></i></button>
                     </div>
                     <dl class="dl-grid">
-                        <dt>Discount</dt><dd>{{ $v->discount_label }} <span class="text-muted small">({{ $v->discount_type === 'percentage' ? 'percentage' : 'fixed amount' }})</span></dd>
+                        <dt>Discount</dt><dd>{{ $v->discount_label }} <span class="text-muted small">({{ strtolower($v->offer['type_label']) }})</span></dd>
                         <dt>Format</dt><dd>{{ config('launchpass.voucher_formats')[$v->display_format] ?? $v->display_format }}</dd>
                         <dt>Issued</dt><dd>{{ local_time($v->issued_at)->format('j M Y, H:i') }}</dd>
                         <dt>Expires</dt><dd>{{ $v->expires_at?->format('j M Y') ?? 'No expiry' }}</dd>

@@ -8,10 +8,10 @@
     ];
     $intro = $settings->render((string) setting('customer_email_intro'), $vars);
     $closing = str_replace('\n', "\n", $settings->render((string) setting('customer_email_closing'), $vars));
-    $discount = $voucher ? format_discount($voucher->discount_type, $voucher->discount_value, $voucher->currency) : null;
+    $discount = $voucher?->discount_label;
 @endphp
 <x-mail-layout :title="setting('customer_email_subject')"
-               :preheader="$voucher ? 'Your '.$discount.' off launch voucher: '.$voucher->voucher_code : 'You are registered for our launch!'"
+               :preheader="$voucher ? 'Your '.$discount.' launch voucher: '.$voucher->voucher_code : 'You are registered for our launch!'"
                footer-note="You are receiving this email because you registered your interest in our new location. Your expected visiting time is not a reservation.">
     <tr>
         <td style="background:#e30326;padding:26px 28px;color:#ffffff;" align="center">
@@ -66,7 +66,7 @@
                                 <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#6b6b6b;font-weight:bold;">
                                     {{ $voucher->showsCard() ? 'Your voucher code' : $voucher->heading }}
                                 </div>
-                                <div style="font-size:26px;font-weight:bold;color:#e30326;margin:6px 0 2px;">{{ $discount }} OFF</div>
+                                <div style="font-size:26px;font-weight:bold;color:#e30326;margin:6px 0 2px;">{{ $discount }}</div>
                                 @if ($voucher->discount_description)<div style="font-size:13px;color:#2b2b2b;">{{ $voucher->discount_description }}</div>@endif
                                 <div style="font-family:'Courier New',Courier,monospace;font-size:30px;letter-spacing:3px;font-weight:bold;color:#141414;margin:14px 0 6px;background:#ffffff;display:inline-block;padding:10px 18px;border-radius:8px;">{{ $voucher->voucher_code }}</div>
                                 @if ($voucher->expires_at)<div style="font-size:13px;color:#6b6b6b;">Valid until {{ $voucher->expires_at->format('j F Y') }}</div>@endif

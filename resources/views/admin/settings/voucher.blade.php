@@ -19,23 +19,32 @@
                         <label class="form-check-label fw-semibold" for="voucher_enabled">Generate a voucher for every new registration</label>
                     </div>
 
-                    <div class="settings-section-title">Discount</div>
+                    <div class="settings-section-title">Offer / discount</div>
+                    <div class="alert alert-light border small py-2 mb-3">
+                        Current offer: <strong class="text-danger">{{ current_offer()['label'] }}</strong>
+                    </div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label" for="discount_type">Discount type</label>
+                            <label class="form-label" for="discount_type">Offer type</label>
                             <select id="discount_type" name="discount_type" class="form-select">
                                 <option value="percentage" @selected(old('discount_type', setting('discount_type')) === 'percentage')>Percentage (e.g. 10% OFF)</option>
                                 <option value="fixed" @selected(old('discount_type', setting('discount_type')) === 'fixed')>Fixed amount (e.g. {{ currency_symbol() }}5 OFF)</option>
+                                <option value="free_item" @selected(old('discount_type', setting('discount_type')) === 'free_item')>Free item – 100% free (e.g. 1 FREE BURGER)</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" id="discount-value-group">
                             <label class="form-label" for="discount_value">Discount value</label>
                             <div class="input-group">
                                 <span class="input-group-text" id="discount-prefix">{{ currency_symbol() }}</span>
-                                <input type="number" id="discount_value" name="discount_value" step="0.01" min="0.01" value="{{ old('discount_value', (float) setting('discount_value')) }}" class="form-control" required>
+                                <input type="number" id="discount_value" name="discount_value" step="0.01" min="0.01" value="{{ old('discount_value', (float) setting('discount_value')) }}" class="form-control">
                                 <span class="input-group-text" id="discount-suffix">%</span>
                             </div>
                             <div class="form-text">Currency is set in General Settings ({{ setting('currency') }}).</div>
+                        </div>
+                        <div class="col-md-6" id="free-item-group">
+                            <label class="form-label" for="free_item_name">Free item</label>
+                            <input type="text" id="free_item_name" name="free_item_name" maxlength="60" value="{{ old('free_item_name', setting('free_item_name')) }}" class="form-control" placeholder="e.g. Burger">
+                            <div class="form-text">Shown as "1 FREE <span id="free-item-preview">{{ mb_strtoupper(setting('free_item_name')) }}</span>".</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label" for="voucher_expiry_date">Expiry date</label>
@@ -74,7 +83,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="voucher_description">Discount description</label>
                         <input type="text" id="voucher_description" name="voucher_description" value="{{ old('voucher_description', setting('voucher_description')) }}" maxlength="255" class="form-control">
-                        <div class="form-text">Appears after the discount, e.g. "10% OFF <em>your first order at our new location</em>".</div>
+                        <div class="form-text">Appears under the offer, e.g. "10% OFF <em>your first order…</em>" or "1 FREE BURGER <em>100% free – one burger on us</em>".</div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="voucher_instructions">Instructions for customers</label>

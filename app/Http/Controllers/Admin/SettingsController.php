@@ -101,8 +101,9 @@ class SettingsController extends Controller
     {
         $data = $request->validate([
             'voucher_prefix' => ['required', 'string', 'max:6', 'regex:/^[A-Za-z0-9]+$/'],
-            'discount_type' => ['required', Rule::in(['percentage', 'fixed'])],
-            'discount_value' => ['required', 'numeric', 'min:0.01', 'max:99999', Rule::when($request->discount_type === 'percentage', ['max:100'])],
+            'discount_type' => ['required', Rule::in(['percentage', 'fixed', 'free_item'])],
+            'discount_value' => [Rule::requiredIf($request->discount_type !== 'free_item'), 'nullable', 'numeric', 'min:0.01', 'max:99999', Rule::when($request->discount_type === 'percentage', ['max:100'])],
+            'free_item_name' => [Rule::requiredIf($request->discount_type === 'free_item'), 'nullable', 'string', 'max:60'],
             'voucher_expiry_date' => ['nullable', 'date_format:Y-m-d'],
             'voucher_format' => ['required', Rule::in(array_keys(config('launchpass.voucher_formats')))],
             'voucher_heading' => ['required', 'string', 'max:100'],
@@ -115,6 +116,8 @@ class SettingsController extends Controller
         ], ['voucher_prefix.regex' => 'The prefix may only contain letters and numbers.']);
         $data['voucher_enabled'] = $request->boolean('voucher_enabled');
         $data['voucher_prefix'] = strtoupper($data['voucher_prefix']);
+        // Keep the last % / £ amount and item name when they don't apply, so switching back is easy.
+        $data = array_filter($data, fn ($v, $k) => ! (in_array($k, ['discount_value', 'free_item_name'], true) && ($v === null || $v === '')), ARRAY_FILTER_USE_BOTH);
 
         $this->settings->set($data);
 
