@@ -12,11 +12,6 @@
                 form.classList.add('was-validated');
                 var firstInvalid = form.querySelector(':invalid');
                 if (firstInvalid) { firstInvalid.focus({ preventScroll: false }); }
-                var slotGroup = document.getElementById('slot-group');
-                if (slotGroup && !form.querySelector('input[name="visiting_time"]:checked')) {
-                    slotGroup.classList.add('is-invalid-group');
-                    document.getElementById('slot-error').classList.remove('d-none');
-                }
                 return;
             }
             form.dataset.submitting = '1';
@@ -24,13 +19,6 @@
             btn.disabled = true;
             btn.querySelector('.label').textContent = 'Claiming your voucher…';
             btn.querySelector('.spinner-border').classList.remove('d-none');
-        });
-
-        form.querySelectorAll('input[name="visiting_time"]').forEach(function (r) {
-            r.addEventListener('change', function () {
-                document.getElementById('slot-group').classList.remove('is-invalid-group');
-                document.getElementById('slot-error').classList.add('d-none');
-            });
         });
     }
 

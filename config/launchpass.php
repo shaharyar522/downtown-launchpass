@@ -90,7 +90,7 @@ return [
         'success_message' => "Thank you for registering! Your launch voucher is below and we've also emailed it to you. We can't wait to see you.",
         'not_visiting_enabled' => '1',
         'not_visiting_label' => 'I might not be able to visit.',
-        'consent_text' => 'I agree that Downtown may store my details to send my launch voucher and updates about the opening, as described in the Privacy Policy.',
+        'consent_text' => 'I agree to Downtown storing my details to send my voucher and opening updates. See our',
         'privacy_policy' => "Downtown collects your name, email address, phone number and expected visiting time only to register your interest in our new location, send you your launch discount voucher and contact you about the opening.\n\nWe do not sell your information or share it with third parties for marketing. Your details are stored securely and are only accessible to authorised Downtown staff.\n\nWe keep registration data only for as long as it is needed for the launch campaign, after which it is deleted. You can ask us to access, correct or delete your information at any time by contacting us using the details below.\n\n[The restaurant should review this text and update it to reflect its own data protection practices.]",
         'terms_conditions' => "This registration is an expression of interest only and is not a table reservation or guaranteed seating.\n\nOne registration per person. Downtown reserves the right to amend or withdraw the launch offer at any time.",
         'data_retention_days' => '0',

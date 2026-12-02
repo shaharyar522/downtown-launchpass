@@ -115,7 +115,7 @@ class RegistrationTest extends TestCase
         $slot = TimeSlot::ordered()->first();
         $slot->update(['is_active' => false]);
 
-        $this->get('/register')->assertDontSee('id="slot-'.$slot->id.'"', false);
+        $this->get('/register')->assertDontSee('<option value="'.$slot->id.'"', false);
         $this->post('/register', $this->registrationData(['visiting_time' => (string) $slot->id]))
             ->assertSessionHasErrors('visiting_time');
     }

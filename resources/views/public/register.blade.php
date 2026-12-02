@@ -101,40 +101,26 @@
                             </div>
 
                             <div class="mb-3">
-                                <span class="form-label d-block" id="slot-label">Expected visiting time on opening day</span>
-                                <div id="slot-group" role="radiogroup" aria-labelledby="slot-label" class="@error('visiting_time') is-invalid-group @enderror">
-                                    @if ($slots->isEmpty() && ! setting_bool('not_visiting_enabled'))
-                                        <p class="text-muted small mb-0">Visiting times will be announced soon.</p>
-                                    @endif
-                                    <div class="slot-grid">
-                                        @foreach ($slots as $slot)
-                                            <div>
-                                                <input type="radio" class="btn-check" name="visiting_time" id="slot-{{ $slot->id }}" value="{{ $slot->id }}" autocomplete="off" required @checked(old('visiting_time') == (string) $slot->id)>
-                                                <label class="btn btn-slot" for="slot-{{ $slot->id }}">{{ $slot->label }}</label>
-                                            </div>
-                                        @endforeach
-                                    </div>
+                                <label for="visiting_time" class="form-label">Expected visiting time on opening day</label>
+                                <select id="visiting_time" name="visiting_time" required class="form-select @error('visiting_time') is-invalid @enderror">
+                                    <option value="" disabled @selected(! old('visiting_time'))>Select a time…</option>
+                                    @foreach ($slots as $slot)
+                                        <option value="{{ $slot->id }}" @selected(old('visiting_time') == (string) $slot->id)>{{ $slot->label }}</option>
+                                    @endforeach
                                     @if (setting_bool('not_visiting_enabled'))
-                                        <div class="slot-divider">or</div>
-                                        <input type="radio" class="btn-check" name="visiting_time" id="slot-none" value="not_visiting" autocomplete="off" required @checked(old('visiting_time') === 'not_visiting')>
-                                        <label class="btn btn-not-visiting" for="slot-none"><i class="bi bi-calendar-x me-2"></i>{{ setting('not_visiting_label') }}</label>
+                                        @if ($slots->isNotEmpty())<option disabled>──────────</option>@endif
+                                        <option value="not_visiting" @selected(old('visiting_time') === 'not_visiting')>{{ setting('not_visiting_label') }}</option>
                                     @endif
-                                </div>
-                                <div id="slot-error" class="text-danger small mt-1 {{ $errors->has('visiting_time') ? '' : 'd-none' }}">{{ $errors->first('visiting_time') ?: 'Please choose an expected visiting time.' }}</div>
-                                <div class="form-text"><i class="bi bi-info-circle"></i> This just helps us prepare — it is not a table reservation or guaranteed seating.</div>
+                                </select>
+                                @error('visiting_time')<div class="invalid-feedback">{{ $message }}</div>@else<div class="invalid-feedback">Please choose an expected visiting time.</div>@enderror
                             </div>
 
-                            <div class="consent-box mb-3">
-                                <div class="form-check">
-                                    <input class="form-check-input @error('consent') is-invalid @enderror" type="checkbox" value="1" id="consent" name="consent" required @checked(old('consent'))>
-                                    <label class="form-check-label" for="consent">
-                                        {{ setting('consent_text') }} <a href="{{ route('privacy') }}" target="_blank" rel="noopener">Read the Privacy Policy</a>.
-                                    </label>
-                                    @error('consent')<div class="invalid-feedback">{{ $message }}</div>@else<div class="invalid-feedback">Please tick this box to continue.</div>@enderror
-                                </div>
-                                <div class="text-muted mt-2" style="font-size:.76rem">
-                                    <i class="bi bi-shield-lock"></i> Why we ask: we use your details only to send your launch voucher and contact you about the opening. We never sell your data.
-                                </div>
+                            <div class="form-check mb-3">
+                                <input class="form-check-input @error('consent') is-invalid @enderror" type="checkbox" value="1" id="consent" name="consent" required @checked(old('consent'))>
+                                <label class="form-check-label small" for="consent">
+                                    {{ setting('consent_text') }} <a href="{{ route('privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>
+                                </label>
+                                @error('consent')<div class="invalid-feedback">{{ $message }}</div>@else<div class="invalid-feedback">Please tick this box to continue.</div>@enderror
                             </div>
 
                             <button type="submit" class="btn btn-dt">
