@@ -69,7 +69,6 @@
                                 <div style="font-size:26px;font-weight:bold;color:#e30326;margin:6px 0 2px;">{{ $discount }}</div>
                                 @if ($voucher->discount_description)<div style="font-size:13px;color:#2b2b2b;">{{ $voucher->discount_description }}</div>@endif
                                 <div style="font-family:'Courier New',Courier,monospace;font-size:30px;letter-spacing:3px;font-weight:bold;color:#141414;margin:14px 0 6px;background:#ffffff;display:inline-block;padding:10px 18px;border-radius:8px;">{{ $voucher->voucher_code }}</div>
-                                @if ($voucher->expires_at)<div style="font-size:13px;color:#6b6b6b;">Valid until {{ $voucher->expires_at->format('j F Y') }}</div>@endif
                             </td>
                         </tr>
                     </table>

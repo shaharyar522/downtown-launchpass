@@ -13,7 +13,7 @@
             <div style="font-family:'Courier New',Courier,monospace;font-size:20px;letter-spacing:2px;font-weight:bold;color:#141414;border:2px dashed #e30326;border-radius:8px;padding:8px 6px;text-align:center;margin:4px 0 10px;background:#fff7f8;">{{ $voucher->voucher_code }}</div>
             <div style="font-size:12px;line-height:18px;color:#2b2b2b;">
                 @if (! empty($name))<strong>Issued to:</strong> {{ $name }}<br>@endif
-                @if ($voucher->expires_at)<strong>Valid until:</strong> {{ $voucher->expires_at->format('j F Y') }}@endif
+                
             </div>
         </td>
     </tr>

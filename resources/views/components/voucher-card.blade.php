@@ -16,7 +16,6 @@
         </div>
         <div class="vc-meta">
             @if ($name)<div><strong>Issued to:</strong> {{ $name }}</div>@endif
-            @if ($voucher->expires_at)<div><strong>Valid until:</strong> {{ $voucher->expires_at->format('j F Y') }}</div>@endif
         </div>
         @if ($voucher->instructions)<div class="vc-meta text-muted">{{ $voucher->instructions }}</div>@endif
     </div>

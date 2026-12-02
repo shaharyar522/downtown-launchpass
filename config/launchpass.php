@@ -107,7 +107,7 @@ return [
         'voucher_heading' => 'LAUNCH VOUCHER',
         'voucher_description' => 'your first order at our new location',
         'voucher_instructions' => 'Show this voucher code at the till when you place your order.',
-        'voucher_terms' => 'One voucher per customer. Valid for a single in-store order. Cannot be exchanged for cash or used with any other offer. Valid until the expiry date shown.',
+        'voucher_terms' => 'One voucher per customer. Valid for a single in-store order. Cannot be exchanged for cash or used with any other offer. Valid until the end of our launch day.',
 
         // Email
         'admin_notification_email' => '',

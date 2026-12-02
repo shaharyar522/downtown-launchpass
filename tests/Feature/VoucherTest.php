@@ -85,7 +85,8 @@ class VoucherTest extends TestCase
         $this->setSettings(['opening_date' => '2026-12-10']);
         $v = $this->register()->voucher;
         $this->assertSame('2026-12-10', $v->expires_at->toDateString());
-        $this->get($v->publicUrl())->assertSee('Valid until:</strong> 10 December 2026', false);
+        $this->get($v->publicUrl())->assertOk()->assertDontSee('Valid until:')->assertDontSee('Valid until 10');
+        $this->assertStringNotContainsString('Valid until 10', (new CustomerVoucherMail($v->registration))->render());
 
         // Moving the launch date moves active vouchers with it (but not redeemed ones).
         $redeemed = $this->register(['email' => 'r@example.com', 'phone' => '07700900777'])->voucher;
