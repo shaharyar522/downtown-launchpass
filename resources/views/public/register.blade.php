@@ -12,7 +12,7 @@
 @endphp
 
 @section('content')
-<section class="hero">
+<section class="hero hero-photo" style="--hero-bg: url('{{ brand_asset('hero_image_path') }}')">
     <div class="container">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6">
@@ -36,10 +36,6 @@
                     <div class="unit"><span class="num" data-u="h">–</span><span class="lbl">Hours</span></div>
                     <div class="unit"><span class="num" data-u="m">–</span><span class="lbl">Mins</span></div>
                     <div class="unit"><span class="num" data-u="s">–</span><span class="lbl">Secs</span></div>
-                </div>
-
-                <div class="hero-visual d-none d-lg-block">
-                    <img src="{{ brand_asset('hero_image_path') }}" alt="{{ $brandName }} food" loading="eager">
                 </div>
             </div>
 

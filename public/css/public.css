@@ -233,3 +233,27 @@ a:hover { color: var(--dt-red-dark); }
     .slot-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Hero with full-width food photo background */
+.hero.hero-photo { background: var(--dt-black); color: #fff; padding: 4rem 0 4.5rem; isolation: isolate; }
+.hero.hero-photo::before {
+    content: ''; position: absolute; inset: -12px; z-index: -2;
+    background: var(--hero-bg) center / cover no-repeat;
+    filter: blur(2px) saturate(1.1); transform: scale(1.03);
+}
+.hero.hero-photo::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background:
+        linear-gradient(90deg, rgba(14,14,14,.93) 0%, rgba(14,14,14,.82) 45%, rgba(14,14,14,.55) 100%),
+        linear-gradient(0deg, rgba(227,3,38,.22), transparent 45%);
+}
+.hero-photo .hero-title { color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
+.hero-photo .hero-lead { color: rgba(255,255,255,.85); }
+.hero-photo .perks li { color: #fff; }
+.hero-photo .perks i { color: var(--dt-yellow); }
+.hero-photo .countdown .unit { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(6px); }
+.hero-photo .form-card { color: var(--dt-ink); box-shadow: 0 30px 70px -20px rgba(0,0,0,.7); }
+@media (max-width: 991.98px) {
+    .hero.hero-photo { padding: 2.2rem 0 3rem; }
+    .hero.hero-photo::after { background: linear-gradient(180deg, rgba(14,14,14,.82) 0%, rgba(14,14,14,.9) 60%, rgba(14,14,14,.95) 100%); }
+}
