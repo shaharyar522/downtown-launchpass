@@ -69,16 +69,16 @@
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
-            <thead><tr><th>Customer</th><th>Email</th><th>Visiting time</th><th>Voucher</th><th>Status</th><th>Registered</th></tr></thead>
+            <thead><tr><th>Customer</th><th class="d-none d-lg-table-cell">Email</th><th class="d-none d-md-table-cell">Visiting time</th><th class="d-none d-sm-table-cell">Voucher</th><th>Status</th><th class="d-none d-md-table-cell">Registered</th></tr></thead>
             <tbody>
             @forelse ($recent as $r)
                 <tr>
-                    <td><a href="{{ route('admin.registrations.show', $r) }}" class="fw-semibold text-dark">{{ $r->full_name }}</a></td>
-                    <td>{{ $r->email }}</td>
-                    <td>{{ $r->visiting_time_label }}</td>
-                    <td>@if ($r->voucher)<span class="code-pill">{{ $r->voucher->voucher_code }}</span>@else<span class="text-muted">—</span>@endif</td>
+                    <td><a href="{{ route('admin.registrations.show', $r) }}" class="fw-semibold text-dark">{{ $r->full_name }}</a><div class="small text-muted d-md-none">{{ $r->visiting_time_label }}</div></td>
+                    <td class="d-none d-lg-table-cell">{{ $r->email }}</td>
+                    <td class="d-none d-md-table-cell">{{ $r->visiting_time_label }}</td>
+                    <td class="d-none d-sm-table-cell">@if ($r->voucher)<span class="code-pill">{{ $r->voucher->voucher_code }}</span>@else<span class="text-muted">—</span>@endif</td>
                     <td><x-status-badge :status="$r->registration_status" :label="$r->status_label" /></td>
-                    <td class="text-nowrap">{{ local_time($r->created_at)->format('j M Y, H:i') }}</td>
+                    <td class="text-nowrap d-none d-md-table-cell">{{ local_time($r->created_at)->format('j M Y, H:i') }}</td>
                 </tr>
             @empty
                 <tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox"></i>No registrations yet. Share your QR code or <a href="{{ route('register') }}" target="_blank">registration page</a> to get started.</div></td></tr>

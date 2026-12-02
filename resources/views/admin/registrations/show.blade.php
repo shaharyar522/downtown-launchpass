@@ -45,12 +45,12 @@
             <div class="card-header">Email history</div>
             <div class="table-responsive">
                 <table class="table">
-                    <thead><tr><th>Type</th><th>Recipient</th><th>Status</th><th>When</th></tr></thead>
+                    <thead><tr><th>Type</th><th class="d-none d-sm-table-cell">Recipient</th><th>Status</th><th>When</th></tr></thead>
                     <tbody>
                     @forelse ($registration->emailLogs as $log)
                         <tr>
                             <td>{{ $log->type_label }}</td>
-                            <td class="small">{{ $log->recipient }}</td>
+                            <td class="small d-none d-sm-table-cell">{{ $log->recipient }}</td>
                             <td><x-status-badge :status="$log->status" />@if ($log->error_message)<div class="small text-danger mt-1" style="max-width:280px">{{ \Illuminate\Support\Str::limit($log->error_message, 160) }}</div>@endif</td>
                             <td class="small text-nowrap">{{ local_time($log->created_at)->format('j M, H:i') }}</td>
                         </tr>

@@ -4,6 +4,8 @@ Launch registration and voucher management system for **Downtown** (Good Mood Fo
 
 Customers scan a QR code or open `/register`. They enter their name, email, phone and expected visiting time, and get a unique discount voucher straight away. Restaurant staff manage everything from a simple admin panel at `/admin`.
 
+📘 **Non-technical walkthrough with screenshots: [docs/CLIENT-DEMO-GUIDE.md](docs/CLIENT-DEMO-GUIDE.md)**
+
 > This is an **interest-registration** system. A visiting time is **not** a reservation. There is no seat capacity, no booking, no payment and no till/POS integration. Staff mark vouchers as redeemed by hand.
 
 ---

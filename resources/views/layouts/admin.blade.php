@@ -34,6 +34,7 @@
 @endphp
 <aside class="sidebar" aria-label="Admin navigation">
     <div class="brand">
+        <button type="button" class="sidebar-close" data-toggle-sidebar aria-label="Close menu"><i class="bi bi-x-lg"></i></button>
         <a href="{{ route('admin.dashboard') }}"><img src="{{ brand_asset('logo_path') }}" alt="{{ $brandName }}"></a>
         <small>Launch Manager</small>
     </div>

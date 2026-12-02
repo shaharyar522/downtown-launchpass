@@ -61,20 +61,21 @@
     <div class="table-responsive">
         <table class="table table-hover">
             <thead>
-            <tr><th>#</th><th>Customer</th><th>Phone</th><th>Visiting time</th><th>Voucher</th><th>Email</th><th>Status</th><th>Registered</th><th class="text-end">Actions</th></tr>
+            <tr><th class="d-none d-md-table-cell">#</th><th>Customer</th><th class="d-none d-lg-table-cell">Phone</th><th class="d-none d-md-table-cell">Visiting time</th><th class="d-none d-sm-table-cell">Voucher</th><th class="d-none d-xl-table-cell">Email</th><th>Status</th><th class="d-none d-md-table-cell">Registered</th><th class="text-end">Actions</th></tr>
             </thead>
             <tbody>
             @forelse ($registrations as $r)
                 <tr>
-                    <td class="text-muted">{{ $r->id }}</td>
+                    <td class="text-muted d-none d-md-table-cell">{{ $r->id }}</td>
                     <td>
                         <a href="{{ route('admin.registrations.show', $r) }}" class="fw-semibold text-dark">{{ $r->full_name }}</a>
-                        <div class="small text-muted">{{ $r->email }}</div>
+                        <div class="small text-muted text-break">{{ $r->email }}</div>
+                        <div class="small text-muted d-md-none"><i class="bi bi-clock"></i> {{ $r->visiting_time_label }} · {{ local_time($r->created_at)->format('j M') }}</div>
                     </td>
-                    <td class="text-nowrap">{{ $r->full_phone }}</td>
-                    <td>{{ $r->visiting_time_label }}</td>
-                    <td>@if ($r->voucher)<span class="code-pill">{{ $r->voucher->voucher_code }}</span>@else<span class="text-muted">—</span>@endif</td>
-                    <td><x-status-badge :status="$r->customer_email_status" /></td>
+                    <td class="text-nowrap d-none d-lg-table-cell">{{ $r->full_phone }}</td>
+                    <td class="d-none d-md-table-cell">{{ $r->visiting_time_label }}</td>
+                    <td class="d-none d-sm-table-cell">@if ($r->voucher)<span class="code-pill">{{ $r->voucher->voucher_code }}</span>@else<span class="text-muted">—</span>@endif</td>
+                    <td class="d-none d-xl-table-cell"><x-status-badge :status="$r->customer_email_status" /></td>
                     <td>
                         <form method="POST" action="{{ route('admin.registrations.status', $r) }}" data-no-spinner>
                             @csrf @method('PATCH')
@@ -85,7 +86,7 @@
                             </select>
                         </form>
                     </td>
-                    <td class="text-nowrap small">{{ local_time($r->created_at)->format('j M Y') }}<div class="text-muted">{{ local_time($r->created_at)->format('H:i') }}</div></td>
+                    <td class="text-nowrap small d-none d-md-table-cell">{{ local_time($r->created_at)->format('j M Y') }}<div class="text-muted">{{ local_time($r->created_at)->format('H:i') }}</div></td>
                     <td class="text-end text-nowrap">
                         <a href="{{ route('admin.registrations.show', $r) }}" class="btn btn-sm btn-light" title="View details"><i class="bi bi-eye"></i></a>
                         <form method="POST" action="{{ route('admin.registrations.destroy', $r) }}" class="d-inline"

@@ -36,18 +36,18 @@
     <div class="card-header">{{ number_format($vouchers->total()) }} voucher{{ $vouchers->total() === 1 ? '' : 's' }}</div>
     <div class="table-responsive">
         <table class="table table-hover">
-            <thead><tr><th>Voucher code</th><th>Customer</th><th>Type</th><th>Value</th><th>Issued</th><th>Expires</th><th>Status</th><th>Email</th><th class="text-end">Actions</th></tr></thead>
+            <thead><tr><th>Voucher code</th><th class="d-none d-sm-table-cell">Customer</th><th class="d-none d-xl-table-cell">Type</th><th class="d-none d-md-table-cell">Value</th><th class="d-none d-lg-table-cell">Issued</th><th class="d-none d-md-table-cell">Expires</th><th>Status</th><th class="d-none d-xl-table-cell">Email</th><th class="text-end">Actions</th></tr></thead>
             <tbody>
             @forelse ($vouchers as $v)
                 <tr>
-                    <td><span class="code-pill">{{ $v->voucher_code }}</span></td>
-                    <td><a href="{{ route('admin.registrations.show', $v->registration_id) }}" class="text-dark fw-semibold">{{ $v->registration->full_name }}</a></td>
-                    <td>{{ $v->discount_type === 'percentage' ? 'Percentage' : 'Fixed amount' }}</td>
-                    <td class="fw-semibold">{{ format_discount($v->discount_type, $v->discount_value, $v->currency) }}</td>
-                    <td class="small text-nowrap">{{ local_time($v->issued_at)->format('j M Y') }}</td>
-                    <td class="small text-nowrap">{{ $v->expires_at?->format('j M Y') ?? '—' }}</td>
+                    <td><span class="code-pill">{{ $v->voucher_code }}</span><div class="small text-muted d-sm-none mt-1">{{ $v->registration->full_name }} · {{ format_discount($v->discount_type, $v->discount_value, $v->currency) }}</div></td>
+                    <td class="d-none d-sm-table-cell"><a href="{{ route('admin.registrations.show', $v->registration_id) }}" class="text-dark fw-semibold">{{ $v->registration->full_name }}</a></td>
+                    <td class="d-none d-xl-table-cell">{{ $v->discount_type === 'percentage' ? 'Percentage' : 'Fixed amount' }}</td>
+                    <td class="fw-semibold d-none d-md-table-cell">{{ format_discount($v->discount_type, $v->discount_value, $v->currency) }}</td>
+                    <td class="small text-nowrap d-none d-lg-table-cell">{{ local_time($v->issued_at)->format('j M Y') }}</td>
+                    <td class="small text-nowrap d-none d-md-table-cell">{{ $v->expires_at?->format('j M Y') ?? '—' }}</td>
                     <td><x-status-badge :status="$v->effective_status" :label="$v->status_label" /></td>
-                    <td><x-status-badge :status="$v->registration->customer_email_status" /></td>
+                    <td class="d-none d-xl-table-cell"><x-status-badge :status="$v->registration->customer_email_status" /></td>
                     <td class="text-end text-nowrap">
                         <form method="POST" action="{{ route('admin.vouchers.status', $v) }}" class="d-inline-flex gap-1">
                             @csrf @method('PATCH')
