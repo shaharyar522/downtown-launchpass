@@ -1,0 +1,20 @@
+# Safety net for shared hosting where the domain's document root points at the
+# project folder instead of /public. Everything is routed into /public and
+# sensitive files (.env, composer files, storage, vendor…) are never served.
+# Preferred setup: point the document root directly at the /public folder.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block dot-files (.env, .git…) and framework folders outright.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|package\.json|phpunit\.xml|vite\.config\.js|.*\.md)$ - [F,L]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

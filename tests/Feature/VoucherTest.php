@@ -1,0 +1,183 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\CustomerVoucherMail;
+use App\Models\Registration;
+use App\Models\Voucher;
+use App\Services\VoucherService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class VoucherTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seedSlots();
+        Mail::fake();
+    }
+
+    private function register(array $overrides = []): Registration
+    {
+        $this->post('/register', $this->registrationData($overrides));
+
+        return Registration::with('voucher')->latest('id')->first();
+    }
+
+    public function test_codes_are_unique_and_readable(): void
+    {
+        $service = app(VoucherService::class);
+        $codes = collect(range(1, 300))->map(fn () => $service->generateCode());
+
+        $this->assertCount(300, $codes->unique());
+        $codes->each(fn ($c) => $this->assertMatchesRegularExpression('/^DT-DEC26-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/', $c));
+    }
+
+    public function test_percentage_discount(): void
+    {
+        $this->setSettings(['discount_type' => 'percentage', 'discount_value' => '15']);
+        $v = $this->register()->voucher;
+
+        $this->assertSame('percentage', $v->discount_type);
+        $this->assertSame('15% OFF', $v->discount_label);
+    }
+
+    public function test_fixed_discount_uses_configured_currency(): void
+    {
+        $this->setSettings(['discount_type' => 'fixed', 'discount_value' => '5', 'currency' => 'GBP']);
+        $this->assertSame('£5 OFF', $this->register()->voucher->discount_label);
+
+        $this->setSettings(['discount_value' => '7.5', 'currency' => 'EUR']);
+        $this->assertSame('€7.50 OFF', $this->register(['email' => 'b@example.com', 'phone' => '07700900999'])->voucher->discount_label);
+    }
+
+    public function test_issued_vouchers_keep_their_terms_when_settings_change(): void
+    {
+        $this->setSettings(['discount_value' => '10', 'voucher_expiry_date' => '2027-01-31', 'voucher_format' => 'card']);
+        $first = $this->register()->voucher;
+
+        $this->setSettings(['discount_value' => '25', 'voucher_expiry_date' => '2027-06-30', 'voucher_format' => 'simple']);
+        $second = $this->register(['email' => 'two@example.com', 'phone' => '07700900888'])->voucher;
+
+        $first->refresh();
+        $this->assertSame('10% OFF', $first->discount_label);
+        $this->assertSame('2027-01-31', $first->expires_at->toDateString());
+        $this->assertSame('card', $first->display_format);
+        $this->assertSame('25% OFF', $second->discount_label);
+        $this->assertSame('simple', $second->display_format);
+    }
+
+    public function test_card_format_email_contains_card_and_pdf_attachment(): void
+    {
+        $this->setSettings(['voucher_format' => 'card']);
+        $r = $this->register();
+        $mail = new CustomerVoucherMail($r);
+        $html = $mail->render();
+
+        $this->assertStringContainsString('Download PDF', $html);
+        $this->assertStringContainsString($r->voucher->voucher_code, $html);
+        $this->assertStringNotContainsString('Your voucher code', $html);
+        $this->assertCount(1, $mail->attachments());
+    }
+
+    public function test_simple_format_email_has_highlighted_code_and_no_card(): void
+    {
+        $this->setSettings(['voucher_format' => 'simple']);
+        $r = $this->register();
+        $mail = new CustomerVoucherMail($r);
+        $html = $mail->render();
+
+        $this->assertStringContainsString($r->voucher->voucher_code, $html);
+        $this->assertStringNotContainsString('Download PDF', $html);
+        $this->assertCount(0, $mail->attachments());
+    }
+
+    public function test_both_format_shows_card_and_code_with_the_same_single_voucher(): void
+    {
+        $this->setSettings(['voucher_format' => 'both']);
+        $r = $this->register();
+        $html = (new CustomerVoucherMail($r))->render();
+
+        $this->assertStringContainsString('Download PDF', $html);
+        $this->assertStringContainsString('Your voucher code', $html);
+        $this->assertSame(1, Voucher::count());
+        preg_match_all('/DT-DEC26-[A-Z0-9]{5}/', $html, $m);
+        $this->assertSame([$r->voucher->voucher_code], array_values(array_unique($m[0])));
+    }
+
+    public function test_voucher_generation_can_be_disabled(): void
+    {
+        $this->setSettings(['voucher_enabled' => false]);
+        $r = $this->register();
+
+        $this->assertNull($r->voucher);
+        $this->assertSame('sent', $r->customer_email_status);
+        Mail::assertSent(CustomerVoucherMail::class);
+    }
+
+    public function test_expired_vouchers_show_as_expired(): void
+    {
+        $v = $this->register()->voucher;
+        $v->update(['expires_at' => now()->subDays(2)->toDateString()]);
+        $this->assertSame('expired', $v->fresh()->effective_status);
+
+        $this->artisan('vouchers:expire')->assertSuccessful();
+        $this->assertSame('expired', $v->fresh()->status);
+    }
+
+    public function test_resend_reuses_original_code(): void
+    {
+        $r = $this->register();
+        $code = $r->voucher->voucher_code;
+
+        $this->actingAs($this->admin())->post(route('admin.registrations.resend', $r))->assertSessionHas('toast');
+
+        $this->assertSame($code, $r->voucher->fresh()->voucher_code);
+        $this->assertSame(1, Voucher::count());
+        Mail::assertSent(CustomerVoucherMail::class, 2);
+    }
+
+    public function test_admin_can_explicitly_replace_code(): void
+    {
+        $r = $this->register();
+        $old = $r->voucher->voucher_code;
+
+        $this->actingAs($this->admin())->post(route('admin.registrations.voucher', $r), ['new_code' => '1'])->assertSessionHas('toast');
+
+        $this->assertNotSame($old, $r->voucher->fresh()->voucher_code);
+        $this->assertSame(1, Voucher::count());
+    }
+
+    public function test_status_can_be_marked_redeemed_and_cancelled(): void
+    {
+        $v = $this->register()->voucher;
+        $this->actingAs($this->admin());
+
+        $this->patch(route('admin.vouchers.status', $v), ['status' => 'redeemed']);
+        $this->assertSame('redeemed', $v->fresh()->status);
+        $this->assertNotNull($v->fresh()->redeemed_at);
+
+        $this->patch(route('admin.vouchers.status', $v), ['status' => 'cancelled']);
+        $this->assertSame('cancelled', $v->fresh()->status);
+        $this->assertNull($v->fresh()->redeemed_at);
+
+        $this->patch(route('admin.vouchers.status', $v), ['status' => 'bogus'])->assertSessionHasErrors('status');
+    }
+
+    public function test_public_voucher_page_and_pdf_require_valid_signature(): void
+    {
+        $v = $this->register()->voucher;
+
+        $this->get($v->publicUrl())->assertOk()->assertSee($v->voucher_code);
+        $this->get('/voucher/'.$v->voucher_code)->assertForbidden();
+
+        $pdf = $this->get($v->pdfUrl());
+        $pdf->assertOk();
+        $this->assertSame('application/pdf', $pdf->headers->get('content-type'));
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+    }
+}
